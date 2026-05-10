@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ملخص تفاعلي: ربط ChatGPT مع Consensus</title>
+  <style>
+    :root {
+      --ink: #17212b;
+      --muted: #5b6673;
+      --line: #d9e0e7;
+      --paper: #fbfcfd;
+      --panel: #ffffff;
+      --teal: #0b7c7a;
+      --rose: #b63a52;
+      --amber: #b87411;
+      --green: #287a46;
+      --navy: #26384f;
+      --soft-teal: #e7f5f3;
+      --soft-rose: #fae9ed;
+      --soft-amber: #fff2d9;
+      --soft-green: #e7f3ea;
+      --shadow: 0 18px 55px rgba(34, 45, 56, .11);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tahoma", "Arial", sans-serif;
+      background: linear-gradient(180deg, #f5f7f9 0%, #ffffff 42%, #f8faf8 100%);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    header {
+      background: #101820;
+      color: white;
+      min-height: 78vh;
+      display: grid;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(16,24,32,.96) 0%, rgba(16,24,32,.82) 48%, rgba(16,24,32,.38) 100%),
+        url("assets/yt_summary_keyframes/key_001.jpg") center / cover no-repeat;
+      transform: scale(1.02);
+    }
+
+    .hero {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 72px 0 76px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      color: #bde7e2;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 850px;
+      font-size: clamp(2.15rem, 5vw, 5.25rem);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      color: #d7e0e7;
+      font-size: 1.15rem;
+      margin: 22px 0 0;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 14px;
+      width: min(820px, 100%);
+      margin-top: 36px;
+    }
+
+    .metric {
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      padding: 16px;
+      min-height: 110px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.55rem;
+      color: white;
+      line-height: 1.2;
+    }
+
+    .metric span {
+      color: #cbd7df;
+      font-size: .92rem;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 72px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,.88);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      position: sticky;
+      top: 12px;
+      z-index: 5;
+      backdrop-filter: blur(16px);
+    }
+
+    .tabs, .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .tab, .chip {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .tab { font-weight: 700; }
+    .tab[aria-selected="true"], .chip.active {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+
+    .search {
+      min-width: min(280px, 100%);
+      border: 1px solid var(--line);
+      padding: 10px 14px;
+      background: white;
+      color: var(--ink);
+    }
+
+    section {
+      margin-top: 34px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 2.4vw, 2.3rem);
+      line-height: 1.25;
+    }
+
+    .hint {
+      color: var(--muted);
+      max-width: 620px;
+      margin: 6px 0 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 28px rgba(26, 37, 47, .06);
+      padding: 20px;
+      min-height: 100%;
+    }
+
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-12 { grid-column: span 12; }
+
+    .summary-lead {
+      font-size: 1.08rem;
+      margin: 0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      background: var(--soft-teal);
+      color: var(--teal);
+      font-weight: 700;
+      font-size: .86rem;
+      margin-bottom: 10px;
+    }
+
+    .tag.rose { background: var(--soft-rose); color: var(--rose); }
+    .tag.amber { background: var(--soft-amber); color: var(--amber); }
+    .tag.green { background: var(--soft-green); color: var(--green); }
+
+    .visual {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .visual img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      object-fit: cover;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 14px;
+      align-items: start;
+      border-inline-start: 5px solid var(--teal);
+      background: white;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      border-inline-end: 1px solid var(--line);
+      padding: 16px;
+    }
+
+    .time {
+      color: var(--muted);
+      font-weight: 700;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .step h3, .paper h3, .insight h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      line-height: 1.4;
+    }
+
+    .step p, .paper p, .insight p, .card p {
+      margin: 0;
+    }
+
+    .insight {
+      border-top: 5px solid var(--teal);
+    }
+
+    .insight[data-theme="feedback"] { border-top-color: var(--amber); }
+    .insight[data-theme="assessment"] { border-top-color: var(--rose); }
+    .insight[data-theme="risk"] { border-top-color: var(--navy); }
+    .insight[data-theme="agency"] { border-top-color: var(--green); }
+
+    .paper {
+      display: grid;
+      gap: 8px;
+      border-inline-start: 4px solid var(--navy);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .meta span {
+      background: #f1f4f6;
+      padding: 4px 8px;
+    }
+
+    .quote {
+      font-size: clamp(1.35rem, 2.3vw, 2.15rem);
+      line-height: 1.35;
+      font-weight: 800;
+      color: var(--rose);
+      margin: 0;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .do, .dont {
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .do { border-top: 5px solid var(--green); }
+    .dont { border-top: 5px solid var(--rose); }
+
+    .hidden { display: none !important; }
+
+    footer {
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 22px;
+      margin-top: 36px;
+      font-size: .95rem;
+    }
+
+    @media (max-width: 860px) {
+      header { min-height: 84vh; }
+      .hero-metrics { grid-template-columns: repeat(2, 1fr); }
+      .span-4, .span-5, .span-6, .span-7 { grid-column: span 12; }
+      .comparison { grid-template-columns: 1fr; }
+      .step { grid-template-columns: 1fr; }
+      .time { text-align: right; }
+      .toolbar { position: static; }
+    }
+
+    @media (max-width: 520px) {
+      .hero { width: min(100% - 28px, 1180px); padding-bottom: 58px; }
+      main { width: min(100% - 24px, 1180px); }
+      .hero-metrics { grid-template-columns: 1fr; }
+      .section-title { display: block; }
+      .tab, .chip { flex: 1 1 auto; }
+      .search { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+      <div class="eyebrow">ملخص فيديو • ChatGPT Plus + Consensus</div>
+      <h1>كيف تستخدم ChatGPT كمدخل سريع ومنظم للبحث العلمي؟</h1>
+      <p class="subtitle">الفيديو يشرح عمليًا طريقة الوصول إلى تطبيق Consensus داخل ChatGPT، ثم استخدامه لاستخراج أوراق حديثة حول الذكاء الاصطناعي والتعليم، وتحويل النتائج إلى محاور بحثية قابلة للاستخدام.</p>
+      <div class="hero-metrics">
+        <div class="metric"><strong>5:09</strong><span>مدة الفيديو تقريبًا</span></div>
+        <div class="metric"><strong>2024-2026</strong><span>نطاق الأوراق المطلوبة في المثال</span></div>
+        <div class="metric"><strong>10</strong><span>نتائج يعرضها Consensus في النسخة الظاهرة</span></div>
+        <div class="metric"><strong>5</strong><span>محاور تأثير أساسية على التعلم</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="toolbar" aria-label="لوحة التحكم">
+      <div class="tabs" role="tablist">
+        <button class="tab" aria-selected="true" data-target="overview">الملخص</button>
+        <button class="tab" aria-selected="false" data-target="workflow">الخطوات</button>
+        <button class="tab" aria-selected="false" data-target="insights">الأفكار</button>
+        <button class="tab" aria-selected="false" data-target="papers">الأوراق</button>
+        <button class="tab" aria-selected="false" data-target="application">التطبيق البحثي</button>
+      </div>
+      <input class="search" id="searchBox" type="search" placeholder="ابحث داخل الملخص..." />
+    </nav>
+
+    <section id="overview" class="panel">
+      <div class="section-title">
+        <div>
+          <h2>الفكرة العامة</h2>
+          <p class="hint">الهدف ليس مجرد العثور على مقالات، بل جعل ChatGPT واجهة تفكير تنظّم البحث، وتستدعي Consensus كمصدر متخصص للأدبيات العلمية.</p>
+        </div>
+      </div>
+      <div class="grid searchable">
+        <article class="card span-7">
+          <span class="tag">الخلاصة</span>
+          <p class="summary-lead">يقدّم الفيديو مثالًا عمليًا لربط ChatGPT مع Consensus من خلال تبويب التطبيقات داخل ChatGPT. بعد اختيار Consensus، يكتب المستخدم طلبًا بحثيًا محددًا عن أحدث الأوراق العلمية حول الذكاء الاصطناعي ومستقبل التعليم وتأثيره في عملية تعلم الطلاب. يعرض Consensus نتائج من أوراق محكمة وحديثة، ثم يصوغ ChatGPT ملخصًا مركبًا: التعلم الشخصي، التغذية الراجعة السريعة، التعلم المنظم ذاتيًا، إعادة تصميم التقييم، والمخاطر المرتبطة بالاعتماد المفرط والنزاهة والإنصاف.</p>
+        </article>
+        <article class="card span-5 visual">
+          <img src="assets/yt_summary_keyframes/key_009.jpg" alt="مثال سؤال بحثي ونتائج Consensus داخل ChatGPT" />
+        </article>
+        <article class="card span-4">
+          <span class="tag green">لمن يفيد؟</span>
+          <p>طلاب الدراسات العليا، الباحثون، المشرفون، ومن يحتاج إلى بداية سريعة لبناء مراجعة أدبيات أو عنوان بحثي مبني على اتجاهات حديثة.</p>
+        </article>
+        <article class="card span-4">
+          <span class="tag amber">القيمة العملية</span>
+          <p>بدل البحث اليدوي المتفرق، يحصل المستخدم على قائمة أوراق أولية، أنماط متكررة في الأدبيات، وصياغات مقترحة لسؤال أو عنوان بحث.</p>
+        </article>
+        <article class="card span-4">
+          <span class="tag rose">التحذير المهم</span>
+          <p>النتائج تصلح كبداية منظمة، لكنها لا تغني عن فتح الأوراق الأصلية ومراجعة المنهجية والعينة وحدود الدراسة قبل الاقتباس أو البناء البحثي.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="workflow" class="panel hidden">
+      <div class="section-title">
+        <div>
+          <h2>تسلسل الفيديو</h2>
+          <p class="hint">المسار العملي كما ظهر في التسجيل، من الإعلان عن الفكرة إلى استخراج عنوان بحثي.</p>
+        </div>
+      </div>
+      <div class="timeline searchable">
+        <div class="step"><div class="time">00:00</div><div><h3>تمهيد للفكرة</h3><p>يظهر منشور عربي يعلن عن شرح قريب لطريقة ربط ChatGPT مع Consensus، موجه خصوصًا للباحثين وطلاب الدراسات العليا.</p></div></div>
+        <div class="step"><div class="time">00:40</div><div><h3>الدخول إلى ChatGPT</h3><p>ينتقل الشرح إلى واجهة ChatGPT، ثم إلى صفحة التطبيقات Apps للبحث عن أدوات يمكن تشغيلها داخل المحادثة.</p></div></div>
+        <div class="step"><div class="time">01:20</div><div><h3>اختيار Consensus</h3><p>يبحث المستخدم عن Consensus ويختاره كتطبيق متخصص في استكشاف الأبحاث العلمية.</p></div></div>
+        <div class="step"><div class="time">02:40</div><div><h3>كتابة طلب بحثي محدد</h3><p>الطلب كان عن أحدث الأوراق حول الذكاء الاصطناعي ومستقبل التعليم وتأثير ذلك في عملية تعلم الطلاب، مع تركيز على السنوات الحديثة.</p></div></div>
+        <div class="step"><div class="time">03:00</div><div><h3>استرجاع الأوراق</h3><p>Consensus يعرض نتائج من أوراق 2024 و2025، مع عناوين ومؤشرات مثل عدد الاقتباسات والمجلة أو المصدر.</p></div></div>
+        <div class="step"><div class="time">03:40</div><div><h3>تحويل النتائج إلى محاور</h3><p>ChatGPT يلخص النمط العام: التأثير ليس إضافة أدوات فقط، بل إعادة تشكيل التقييم، التغذية الراجعة، التعلم الشخصي، والاعتماد الذاتي.</p></div></div>
+        <div class="step"><div class="time">04:20</div><div><h3>اقتراح نقطة بحث</h3><p>ينتهي المثال بقائمة أوراق للبدء، ثم عنوان بحثي مقترح وأكثر حدة حول الانتقال من التخصيص إلى الاعتمادية.</p></div></div>
+      </div>
+    </section>
+
+    <section id="insights" class="panel hidden">
+      <div class="section-title">
+        <div>
+          <h2>الأفكار المستخلصة</h2>
+          <p class="hint">استخدم الأزرار لتصفية الأفكار حسب نوع الأثر.</p>
+        </div>
+        <div class="filters" aria-label="تصفية الأفكار">
+          <button class="chip active" data-filter="all">الكل</button>
+          <button class="chip" data-filter="learning">التعلم</button>
+          <button class="chip" data-filter="feedback">التغذية الراجعة</button>
+          <button class="chip" data-filter="assessment">التقييم</button>
+          <button class="chip" data-filter="agency">الوكالة</button>
+          <button class="chip" data-filter="risk">المخاطر</button>
+        </div>
+      </div>
+      <div class="grid searchable" id="insightGrid">
+        <article class="card insight span-4" data-theme="learning"><h3>مسارات تعلم شخصية</h3><p>الذكاء الاصطناعي يمكنه تعديل المحتوى والسرعة والصعوبة ونوع التغذية الراجعة وفق احتياج كل طالب.</p></article>
+        <article class="card insight span-4" data-theme="feedback"><h3>تغذية راجعة أسرع</h3><p>الأدوات التوليدية تساعد في تقديم ملاحظات فورية على الكتابة وحل المشكلات، مما قد يحسن الكفاءة والثقة.</p></article>
+        <article class="card insight span-4" data-theme="agency"><h3>تعلم منظم ذاتيًا</h3><p>يمكن للذكاء الاصطناعي دعم التخطيط والمتابعة والتأمل، لكنه قد يضعف الاستقلال إن صُممت التجربة بشكل سيئ.</p></article>
+        <article class="card insight span-6" data-theme="assessment"><h3>تحول في التقييم</h3><p>الاختبارات والمقالات التقليدية لم تعد كافية وحدها؛ الاتجاه الأقوى نحو تقييم العملية، التفكير النقدي، الإبداع، الأخلاقيات، والمهام الأصيلة.</p></article>
+        <article class="card insight span-6" data-theme="risk"><h3>مخاطر لا بد من إدارتها</h3><p>الفيديو يلمح إلى الاعتماد المفرط، ضعف التفكير النقدي، مشاكل النزاهة الأكاديمية، التحيز، عدم تكافؤ الوصول، الحمل المعرفي الزائد، وتراجع التفاعل الإنساني.</p></article>
+        <article class="card insight span-12" data-theme="agency"><h3>الاستنتاج المركزي</h3><p>المستقبل الجاد ليس "الذكاء الاصطناعي يستبدل المعلم"، بل تعاون منضبط بين الإنسان والذكاء الاصطناعي، مع بقاء الحكم الأكاديمي والمنهجي في يد الباحث والمعلم.</p></article>
+      </div>
+    </section>
+
+    <section id="papers" class="panel hidden">
+      <div class="section-title">
+        <div>
+          <h2>الأوراق التي ظهرت كنقاط بداية</h2>
+          <p class="hint">هذه العناوين ظهرت في نتائج Consensus داخل الفيديو، وتصلح كبوابة أولى لبناء مراجعة أدبيات.</p>
+        </div>
+      </div>
+      <div class="grid searchable">
+        <article class="card paper span-6"><h3>A scoping review on how generative artificial intelligence transforms assessment in higher education</h3><div class="meta"><span>2024</span><span>Qi Xia et al.</span><span>International Journal of Educational Technology in Higher Education</span><span>120 اقتباسًا تقريبًا</span></div><p>مناسبة لمحور إعادة تصميم التقييم في التعليم العالي.</p></article>
+        <article class="card paper span-6"><h3>Generative Artificial Intelligence in Education: Advancing Adaptive and Personalized Learning</h3><div class="meta"><span>2024</span><span>Manual Guettala et al.</span><span>Acta Informatica Pragensia</span><span>38 اقتباسًا تقريبًا</span></div><p>مناسبة لمحور التعلم التكيفي والشخصنة.</p></article>
+        <article class="card paper span-6"><h3>Harnessing Generative AI for Automated Feedback in Higher Education: A Systematic Review</h3><div class="meta"><span>2024</span><span>Sophia Soomin Lee et al.</span><span>Online Learning</span><span>48 اقتباسًا تقريبًا</span></div><p>مناسبة لمحور التغذية الراجعة الآلية في التعليم العالي.</p></article>
+        <article class="card paper span-6"><h3>A qualitative systematic review on AI empowered self-regulated learning in higher education</h3><div class="meta"><span>2025</span><span>Min Lan et al.</span><span>npj Science of Learning</span><span>15 اقتباسًا تقريبًا</span></div><p>مناسبة لمحور التعلم المنظم ذاتيًا والاستقلالية.</p></article>
+        <article class="card paper span-6"><h3>The Future of Education: A Systematic Literature Review of Self-Directed Learning with AI</h3><div class="meta"><span>2025</span><span>Carmen del Rosario Navas Bonilla et al.</span><span>Future Internet</span><span>4 اقتباسات تقريبًا</span></div><p>مناسبة لمحور التعلم الذاتي ومستقبل التعليم.</p></article>
+        <article class="card paper span-6"><h3>Critical thinking and ChatGPT-human interaction</h3><div class="meta"><span>2025</span><span>Raitskaya &amp; Tikhonova</span><span>ظهر ضمن قائمة البدء</span></div><p>مناسبة لسؤال أثر التفاعل مع ChatGPT في التفكير النقدي.</p></article>
+      </div>
+    </section>
+
+    <section id="application" class="panel hidden">
+      <div class="section-title">
+        <div>
+          <h2>كيف تحوّل الدرس إلى عمل بحثي؟</h2>
+          <p class="hint">أفضل قيمة في الفيديو هي تحويل البحث من "أعطني مراجع" إلى خريطة قرار بحثية.</p>
+        </div>
+      </div>
+      <div class="grid searchable">
+        <article class="card span-7">
+          <span class="tag rose">عنوان مقترح قوي</span>
+          <p class="quote">من التخصيص إلى الاعتمادية: كيف يعيد الذكاء الاصطناعي التوليدي تشكيل عمليات تعلم الطلاب في التعليم العالي؟</p>
+        </article>
+        <article class="card span-5 visual">
+          <img src="assets/yt_summary_keyframes/key_012.jpg" alt="عنوان بحثي مقترح وقائمة أوراق للبدء" />
+        </article>
+        <article class="card span-12">
+          <div class="comparison">
+            <div class="do">
+              <h3>استخدم ChatGPT + Consensus هكذا</h3>
+              <p>ابدأ بسؤال محدد، اطلب سنوات حديثة، حدد المجال والسكان، ثم اطلب تجميع النتائج إلى محاور وجدول مقارنة وأسئلة بحثية.</p>
+            </div>
+            <div class="dont">
+              <h3>لا تتوقف عند الإجابة الأولى</h3>
+              <p>راجع الورقة الأصلية، افحص المنهجية والعينة، تأكد من الصلاحية والسياق، ثم قرر ما يصلح للاقتباس أو لبناء مشكلة البحث.</p>
+            </div>
+          </div>
+        </article>
+        <article class="card span-4"><span class="tag">صياغة سؤال</span><p>ما أثر أدوات الذكاء الاصطناعي التوليدي في التعلم المنظم ذاتيًا لدى طلاب التعليم العالي؟</p></article>
+        <article class="card span-4"><span class="tag amber">متغيرات محتملة</span><p>التخصيص، التغذية الراجعة، الاعتماد على الأداة، التفكير النقدي، النزاهة الأكاديمية، الوكالة الطلابية.</p></article>
+        <article class="card span-4"><span class="tag green">خطوة تالية</span><p>اطلب من Consensus توسيع النتائج، ثم أنشئ مصفوفة أدبيات: السؤال، المنهج، العينة، النتائج، القيود، والفجوة البحثية.</p></article>
+      </div>
+    </section>
+
+    <footer>
+      تم بناء هذا الملخص من لقطات الفيديو والنصوص الظاهرة على الشاشة. تعذّر التفريغ الصوتي المحلي الكامل لأن إذن التعرف على الكلام في النظام غير مفعّل لهذه الجلسة.
+    </footer>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const panels = document.querySelectorAll(".panel");
+    const searchBox = document.getElementById("searchBox");
+    const chips = document.querySelectorAll(".chip");
+    const insights = document.querySelectorAll(".insight");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        tabs.forEach(item => item.setAttribute("aria-selected", "false"));
+        tab.setAttribute("aria-selected", "true");
+        panels.forEach(panel => panel.classList.toggle("hidden", panel.id !== tab.dataset.target));
+        searchBox.value = "";
+        applySearch("");
+      });
+    });
+
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        chips.forEach(item => item.classList.remove("active"));
+        chip.classList.add("active");
+        const filter = chip.dataset.filter;
+        insights.forEach(card => {
+          card.classList.toggle("hidden", filter !== "all" && card.dataset.theme !== filter);
+        });
+      });
+    });
+
+    function applySearch(term) {
+      const activePanel = document.querySelector(".panel:not(.hidden)");
+      if (!activePanel) return;
+      const items = activePanel.querySelectorAll(".card, .step");
+      items.forEach(item => {
+        const matched = item.textContent.toLowerCase().includes(term.toLowerCase());
+        item.classList.toggle("hidden", term.length > 0 && !matched);
+      });
+    }
+
+    searchBox.addEventListener("input", event => applySearch(event.target.value.trim()));
+  </script>
+</body>
+</html>
